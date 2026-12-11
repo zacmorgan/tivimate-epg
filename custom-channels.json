@@ -1311,6 +1311,16 @@
       "id": "A&E.mx",
       "name": "A&E Mexico",
       "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/a-and-e.png"
+    },
+    {
+      "id": "SkySportsMainEventUHD.uk",
+      "name": "Sky Sports Main Event UHD",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/sky-sports.png"
+    },
+    {
+      "id": "BBCOneYorkshire.uk",
+      "name": "BBC One Yorkshire",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/bbc-one.png"
     }
   ],
   "_manual_refresh_requested_at_utc": "2026-10-31T22:51:56Z"
