@@ -6,7 +6,8 @@
     "mx",
     "ar",
     "uy",
-    "bs"
+    "bs",
+    "de"
   ],
   "channels": [
     {
@@ -1114,6 +1115,186 @@
       "id": "NBAtv.us",
       "name": "NBA TV",
       "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/nba-tv.png"
+    },
+    {
+      "id": "CTVComedyChannelWEST.ca",
+      "name": "CTV Comedy Channel West",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/ctv-comedy.png"
+    },
+    {
+      "id": "NBCWBTS-East.ca",
+      "name": "NBC East (Boston)",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/nbc.png"
+    },
+    {
+      "id": "NBCKING.us",
+      "name": "NBC West (Seattle)",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/nbc.png"
+    },
+    {
+      "id": "ABCWCVB-East.ca",
+      "name": "ABC East (Boston)",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/abc.png"
+    },
+    {
+      "id": "ABCKOMO.us",
+      "name": "ABC West (Seattle)",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/abc.png"
+    },
+    {
+      "id": "CBSKIRO-West.ca",
+      "name": "CBS West (Seattle)",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/cbs.png"
+    },
+    {
+      "id": "FOXWFXT-East.ca",
+      "name": "Fox East (Boston)",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/fox.png"
+    },
+    {
+      "id": "FOXKCPQ.us",
+      "name": "Fox West (Seattle)",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/fox.png"
+    },
+    {
+      "id": "CNBC.ca",
+      "name": "CNBC Canada",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/cnbc.png"
+    },
+    {
+      "id": "AdultSwim.ca",
+      "name": "Adult Swim Canada",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/adult-swim.png"
+    },
+    {
+      "id": "DisneyChannel.ca",
+      "name": "Disney Channel Canada",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/disney-channel.png"
+    },
+    {
+      "id": "BETPacific.us",
+      "name": "BET West",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/bet.png"
+    },
+    {
+      "id": "AandE.ca",
+      "name": "A&E Canada",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/a-and-e.png"
+    },
+    {
+      "id": "AMC.ca",
+      "name": "AMC Canada",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/amc.png"
+    },
+    {
+      "id": "FX.ca",
+      "name": "FX Canada",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/fx.png"
+    },
+    {
+      "id": "FXX.ca",
+      "name": "FXX Canada",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/fxx.png"
+    },
+    {
+      "id": "TNTPacific.us",
+      "name": "TNT West",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tnt.png"
+    },
+    {
+      "id": "truTVPacific.us",
+      "name": "truTV West",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/trutv.png"
+    },
+    {
+      "id": "HGTV.ca",
+      "name": "HGTV Canada",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/hgtv.png"
+    },
+    {
+      "id": "SmithsonianNetworkPacific.us",
+      "name": "Smithsonian Channel West",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/smithsonian-channel.png"
+    },
+    {
+      "id": "TheTravelChannelPacific.us",
+      "name": "Travel Channel West",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/travel-channel.png"
+    },
+    {
+      "id": "CineMAXPacific.us",
+      "name": "Cinemax West",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/cinemax.png"
+    },
+    {
+      "id": "TCMPacific.us",
+      "name": "TCM West",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tcm.png"
+    },
+    {
+      "id": "TCM.ca",
+      "name": "TCM Canada",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tcm.png"
+    },
+    {
+      "id": "SportsnetEast.ca",
+      "name": "Sportsnet East",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/Sportsnet.png"
+    },
+    {
+      "id": "SportsnetOntario.ca",
+      "name": "Sportsnet Ontario",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/Sportsnet.png"
+    },
+    {
+      "id": "SportsnetPacific.ca",
+      "name": "Sportsnet Pacific",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/Sportsnet.png"
+    },
+    {
+      "id": "TSN4K.ca",
+      "name": "TSN West 4K",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tsn5.png"
+    },
+    {
+      "id": "UniversalTV.de",
+      "name": "Universal TV (English audio)",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/universal-tv.png"
+    },
+    {
+      "id": "DisneyJuniorPacific.us",
+      "name": "Disney Junior West",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/disney-jr.png"
+    },
+    {
+      "id": "Nickelodeon.us",
+      "name": "Nickelodeon East",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/nickelodeon.png"
+    },
+    {
+      "id": "FXX.us",
+      "name": "FXX East",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/fxx.png"
+    },
+    {
+      "id": "SmithsonianChannel.ca",
+      "name": "Smithsonian Channel Canada",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/smithsonian-channel.png"
+    },
+    {
+      "id": "Lifetime.us",
+      "name": "Lifetime US (East)",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/lifetime.png"
+    },
+    {
+      "id": "Bravo.ca",
+      "name": "Bravo Canada",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/bravo.png"
+    },
+    {
+      "id": "MagnoliaNetwork.ca",
+      "name": "Magnolia Network Canada",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/magnolia-network.png"
     }
   ],
   "_manual_refresh_requested_at_utc": "2026-10-31T22:51:56Z"
