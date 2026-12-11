@@ -7,7 +7,8 @@
     "ar",
     "uy",
     "bs",
-    "de"
+    "de",
+    "br"
   ],
   "channels": [
     {
@@ -834,27 +835,27 @@
     {
       "id": "TSN1.ca",
       "name": "TSN 1",
-      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tsn1.png"
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tsn.png"
     },
     {
       "id": "TSN2.ca",
       "name": "TSN 2",
-      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tsn2.png"
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tsn.png"
     },
     {
       "id": "TSN3.ca",
       "name": "TSN 3",
-      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tsn3.png"
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tsn.png"
     },
     {
       "id": "TSN4.ca",
       "name": "TSN 4",
-      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tsn4.png"
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tsn.png"
     },
     {
       "id": "TSN5.ca",
       "name": "TSN 5",
-      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tsn5.png"
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tsn.png"
     },
     {
       "id": "Sportsnet360.ca",
@@ -1253,8 +1254,8 @@
     },
     {
       "id": "TSN4K.ca",
-      "name": "TSN West 4K",
-      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tsn5.png"
+      "name": "TSN UHD",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tsn.png"
     },
     {
       "id": "UniversalTV.de",
@@ -1295,6 +1296,21 @@
       "id": "MagnoliaNetwork.ca",
       "name": "Magnolia Network Canada",
       "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/magnolia-network.png"
+    },
+    {
+      "id": "AandE.ar",
+      "name": "A&E Argentina",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/a-and-e.png"
+    },
+    {
+      "id": "AandE.br",
+      "name": "A&E Brazil",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/a-and-e.png"
+    },
+    {
+      "id": "A&E.mx",
+      "name": "A&E Mexico",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/a-and-e.png"
     }
   ],
   "_manual_refresh_requested_at_utc": "2026-10-31T22:51:56Z"
