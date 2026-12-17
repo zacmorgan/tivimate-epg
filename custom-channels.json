@@ -1010,7 +1010,7 @@
     {
       "id": "HollywoodSuite2000sMovies.ca",
       "name": "Hollywood Suite 2000s",
-      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/hollywood-suite.png"
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/hollywood-suite-white.png"
     },
     {
       "id": "HallmarkChannel.us",
@@ -1075,17 +1075,17 @@
     {
       "id": "HollywoodSuite70s+Movies.ca",
       "name": "Hollywood Suite 70s+",
-      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/hollywood-suite.png"
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/hollywood-suite-white.png"
     },
     {
       "id": "HollywoodSuite80sAnd90sMovies.ca",
       "name": "Hollywood Suite 80s & 90s",
-      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/hollywood-suite.png"
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/hollywood-suite-white.png"
     },
     {
       "id": "HollywoodSuite2010s+Movies.ca",
       "name": "Hollywood Suite 2010s+",
-      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/hollywood-suite.png"
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/hollywood-suite-white.png"
     },
     {
       "id": "Logo.us",
@@ -1321,6 +1321,116 @@
       "id": "BBCOneYorkshire.uk",
       "name": "BBC One Yorkshire",
       "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/bbc-one.png"
+    },
+    {
+      "id": "GlobalRegina-CFRE.ca",
+      "name": "Global Regina",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/global-tv.png"
+    },
+    {
+      "id": "CTVRegina-CKCK.ca",
+      "name": "CTV Regina",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/ctv.png"
+    },
+    {
+      "id": "CTVSpeed.ca",
+      "name": "CTV Speed",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/ctv-speed.png"
+    },
+    {
+      "id": "MeTvToons.us",
+      "name": "MeTV Toons",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/metv-toons.png"
+    },
+    {
+      "id": "AntennaTV.us",
+      "name": "Antenna TV",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/antenna-tv.png"
+    },
+    {
+      "id": "CatchyComedy.us",
+      "name": "Catchy Comedy",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/catchy-comedy.png"
+    },
+    {
+      "id": "Laff.us",
+      "name": "Laff",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/laff.png"
+    },
+    {
+      "id": "MTVClassic.us",
+      "name": "MTV Classic",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/mtv.png"
+    },
+    {
+      "id": "GameShowCentral.us",
+      "name": "Game Show Central",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/game-show-central.png"
+    },
+    {
+      "id": "BuzzrTV.us",
+      "name": "BUZZR",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/buzzr.png"
+    },
+    {
+      "id": "CottageLife.ca",
+      "name": "Cottage Life",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/cottage-life.png"
+    },
+    {
+      "id": "MakefulTV.ca",
+      "name": "Makeful",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/makeful.png"
+    },
+    {
+      "id": "FlavourNetwork.ca",
+      "name": "Flavour Network",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/flavour-network.png"
+    },
+    {
+      "id": "BBCEarth.ca",
+      "name": "BBC Earth Canada",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/bbc.png"
+    },
+    {
+      "id": "DestinationAmerica.us",
+      "name": "Destination America",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/destination-america.png"
+    },
+    {
+      "id": "HISTORY2.ca",
+      "name": "History 2",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/history.png"
+    },
+    {
+      "id": "ShowtimeExtreme.us",
+      "name": "Showtime Extreme",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/showtime.png"
+    },
+    {
+      "id": "SuperChannelQuest.ca",
+      "name": "Super Channel Quest",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/super-channel-quest.png"
+    },
+    {
+      "id": "MGM+Hits.us",
+      "name": "MGM+ Hits",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/mgm.png"
+    },
+    {
+      "id": "STARZ1.ca",
+      "name": "Starz 1 Canada",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/STARZ.png"
+    },
+    {
+      "id": "STARZ2.ca",
+      "name": "Starz 2 Canada",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/STARZ.png"
+    },
+    {
+      "id": "SportsnetWorld.ca",
+      "name": "Sportsnet World",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/Sportsnet.png"
     }
   ],
   "_manual_refresh_requested_at_utc": "2026-10-31T22:51:56Z"
