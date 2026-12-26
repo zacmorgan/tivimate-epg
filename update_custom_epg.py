@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 import gzip
 import hashlib
 import html
+from http.client import HTTPException
 import json
 from pathlib import Path
 import shutil
@@ -17,6 +18,7 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+import zlib
 
 BASE_URL = "https://iptv-epg.org/files/epg-{country}.xml.gz"
 CHUNK = 1024 * 1024
@@ -177,35 +179,111 @@ def translate_programme_titles(
     return translated_count, translated_descriptions, preferred_english_titles, request_chars
 
 
+# A bad feed must not leak partial data into the next attempt or the output.
+FEED_ERRORS = (OSError, HTTPException, EOFError, ValueError, ET.ParseError, zlib.error)
 
 
-def download(url: str, target: Path) -> None:
-    partial = target.with_suffix(target.suffix + ".part")
-    compressed = target.suffix == ".gz"
+def parse_time(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        return datetime.strptime(value, "%Y%m%d%H%M%S %z")
+    except ValueError:
+        return None
+
+
+def has_future(rows, now):
+    return any((stop := parse_time(row.get("stop"))) and stop > now for row in reversed(rows))
+
+
+def read_feed(path: Path, wanted: set[str] | None):
+    """Read through the XML end and gzip trailer, keeping only selected schedules."""
+    schedules = {}
+    seen = set()
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rb") as stream:
+        events = ET.iterparse(stream, events=("start", "end"))
+        _, root = next(events)
+        if root.tag != "tv":
+            raise ValueError("Expected an XMLTV document")
+        for event, node in events:
+            if event != "end" or node.tag not in ("channel", "programme"):
+                continue
+            key = node.get("channel")
+            if node.tag == "programme" and key and (wanted is None or key in wanted):
+                start, stop = parse_time(node.get("start")), parse_time(node.get("stop"))
+                if start and stop and start < stop and node.find("title") is not None:
+                    digest = hashlib.sha256(ET.tostring(node, encoding="utf-8")).digest()
+                    if digest not in seen:
+                        seen.add(digest)
+                        schedules.setdefault(key, []).append(node)
+            root.remove(node)
+    if not schedules:
+        raise ValueError(f"No usable selected programmes in {path.name}")
+    return schedules
+
+
+def download(url: str, target: Path, wanted: set[str] | None):
     for attempt in range(3):
         try:
             request = urllib.request.Request(url, headers={"User-Agent": "TiviMate-Custom-EPG/1.0"})
-            timeout = 120 if compressed else 30
+            timeout = 120 if target.suffix == ".gz" else 30
             with urllib.request.urlopen(request, timeout=timeout, context=ssl.create_default_context()) as response:
-                with partial.open("wb") as output:
+                with target.open("wb") as output:
                     shutil.copyfileobj(response, output, CHUNK)
-            if compressed:
-                with gzip.open(partial, "rb") as source:
-                    _, root = next(ET.iterparse(source, events=("start",)))
-            else:
-                root = ET.parse(partial).getroot()
-                if root.find("programme") is None:
-                    raise ValueError(f"No programme listings in {target.name}")
-            if root.tag != "tv":
-                raise ValueError(f"{target.name} is not XMLTV")
-            partial.replace(target)
-            return
-        except Exception as error:
-            partial.unlink(missing_ok=True)
-            if attempt == 2:
+            return read_feed(target, wanted)
+        except FEED_ERRORS as error:
+            target.unlink(missing_ok=True)
+            if attempt == 2 or getattr(error, "code", None) in (404, 410):
                 raise
             print(f"Retrying {target.name} after {error}", flush=True)
             time.sleep(2 ** (attempt + 1))
+
+
+def read_region(country, args, wanted, now):
+    # The UK catalogue moved from gb to uk. Accept the legacy name as a backup.
+    for code in (("uk", "gb") if country == "uk" else (country,)):
+        source = (args.source_dir or args.work_dir) / f"epg-{code}.xml.gz"
+        try:
+            if args.source_dir:
+                rows = read_feed(source, wanted)
+            else:
+                rows = download(BASE_URL.format(country=code), source, wanted)
+            usable = {key: items for key, items in rows.items() if has_future(items, now)}
+            if not usable:
+                raise ValueError("No unexpired listings for this guide")
+            print(f"Read {source.name} ({len(usable)} matching schedules)", flush=True)
+            return usable
+        except FEED_ERRORS as error:
+            print(f"::warning::{source.name} unavailable ({error})", flush=True)
+    return {}
+
+
+def recover_missing(programmes, output, now):
+    """Prior guide times are already adjusted. Recover only after all shifts."""
+    missing = {key for key, rows in programmes.items() if not has_future(rows, now)}
+    for key in missing:
+        programmes[key] = []
+    if len(missing) == len(programmes):
+        raise ValueError("No fresh schedules available. Keeping the previous guide.")
+    if missing and output.is_file():
+        try:
+            previous = read_feed(output, missing)
+        except FEED_ERRORS as error:
+            print(f"::warning::Previous schedules unavailable ({error})", flush=True)
+        else:
+            for key, rows in previous.items():
+                programmes[key] = [row for row in rows if parse_time(row.get("stop")) > now]
+    unavailable = sorted(key for key in missing if not programmes[key])
+    reused = sorted(key for key in missing if programmes[key])
+    if reused:
+        print(f"::warning::Reused unexpired listings for {len(reused)} IDs: {', '.join(reused)}", flush=True)
+    if len(unavailable) * 100 > len(programmes):
+        raise ValueError(f"Below 99% schedule coverage. Keeping previous guide. Missing: {unavailable}")
+    if unavailable:
+        print(f"::warning::No current listings for {', '.join(unavailable)}. Keeping channel metadata.", flush=True)
+    print(f"Coverage: {len(programmes) - len(missing)} fresh, {len(reused)} reused, "
+          f"{len(unavailable)} unavailable", flush=True)
 
 
 def shift_xmltv_timestamp(value: str, offset_minutes: int) -> str:
@@ -232,47 +310,34 @@ def main() -> None:
         raise ValueError("custom-channels.json contains duplicate IDs")
     args.work_dir.mkdir(parents=True, exist_ok=True)
 
-    sources = []
-    for country in config["countries"]:
-        if args.source_dir:
-            source = args.source_dir / f"epg-{country}.xml.gz"
-        else:
-            source = args.work_dir / f"epg-{country}.xml.gz"
-            download(BASE_URL.format(country=country), source)
-        sources.append(source)
-
+    now = datetime.now(timezone.utc)
     alternate_ids = {ch["regional_alias"] for ch in channels if ch.get("regional_alias")}
-    regional_programmes = {channel_id: [] for channel_id in ids | alternate_ids}
-    seen_programmes = set()
-    for source in sources:
-        with gzip.open(source, "rb") as stream:
-            for _, element in ET.iterparse(stream, events=("end",)):
-                if element.tag == "programme" and element.get("channel") in regional_programmes:
-                    encoded = ET.tostring(element, encoding="utf-8")
-                    digest = hashlib.sha256(encoded).digest()
-                    if digest not in seen_programmes:
-                        seen_programmes.add(digest)
-                        regional_programmes[element.get("channel")].append(copy.deepcopy(element))
-                if element.tag in ("channel", "programme"):
-                    element.clear()
-        print(f"Read {source.name}", flush=True)
+    wanted = ids | alternate_ids
+    regional_programmes = {}
+    for country in config["countries"]:
+        for key, rows in read_region(country, args, wanted, now).items():
+            regional_programmes.setdefault(key, rows)
 
-    # Some stations have a different ID in the regional guide. Keep the M3U ID
-    # in the output and contact the dedicated feed only if both IDs are absent.
-    programmes = {channel_id: regional_programmes[channel_id] for channel_id in ids}
+    # Preserve the published IDs, even when the regional source renames one.
+    programmes = {channel["id"]: regional_programmes.get(channel["id"], []) for channel in channels}
     for channel in channels:
         channel_id = channel["id"]
         if programmes[channel_id]:
             continue
         alias = channel.get("regional_alias")
-        if alias and regional_programmes[alias]:
+        if alias and regional_programmes.get(alias):
             listings = regional_programmes[alias]
             print(f"Using regional guide {alias} for {channel_id}", flush=True)
-        elif channel.get("fallback_xml_url"):
-            fallback_file = args.work_dir / "fallback.xml"
-            download(channel["fallback_xml_url"], fallback_file)
-            listings = ET.parse(fallback_file).getroot().findall("programme")
-            print(f"Read fallback guide for {channel_id}", flush=True)
+        elif channel.get("fallback_xml_url") and not args.source_dir:
+            try:
+                dedicated = download(channel["fallback_xml_url"], args.work_dir / "fallback.xml", None)
+                if len(dedicated) != 1:
+                    raise ValueError("Expected exactly one dedicated channel")
+                listings = next(iter(dedicated.values()))
+                print(f"Read fallback guide for {channel_id}", flush=True)
+            except FEED_ERRORS as error:
+                print(f"::warning::Fallback for {channel_id} unavailable ({error})", flush=True)
+                continue
         else:
             continue
         for programme in listings:
@@ -288,7 +353,7 @@ def main() -> None:
         if not source_id or programmes[channel_id]:
             continue  # Prefer a real West feed if the upstream guide has one.
         if source_id not in programmes or not programmes[source_id]:
-            raise ValueError(f"No programmes found for source {source_id} of {channel_id}")
+            continue  # Try the prior West listings without shifting them again.
         offset_minutes = int(channel.get("offset_minutes", 0))
         for source_programme in programmes[source_id]:
             copied = copy.deepcopy(source_programme)
@@ -308,17 +373,14 @@ def main() -> None:
                 programme.set(time_attr, shift_xmltv_timestamp(value, -51))
     print("Shifted WarnerChannel.mx listings by -51 minutes", flush=True)
 
-    title_count, description_count, preferred_titles, translation_chars = translate_programme_titles(programmes, args.translation_cache)
+    recover_missing(programmes, args.output, now)
+    title_count, description_count, preferred_titles, translation_chars = translate_programme_titles(programmes, args.translation_cache, now)
     print(
         f"Translated {title_count} title fields and {description_count} Mexican descriptions; "
         f"preferred {preferred_titles} existing English titles "
         f"({translation_chars} new request characters)",
         flush=True,
     )
-
-    missing = [channel_id for channel_id, listings in programmes.items() if not listings]
-    if missing:
-        raise ValueError(f"No programmes found for {len(missing)} guide IDs: {missing}")
 
     root = ET.Element("tv", {
         "generator-info-name": "TiviMate custom playlist guide",
@@ -338,16 +400,20 @@ def main() -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=args.output.parent, prefix=args.output.name + ".", suffix=".tmp", delete=False) as raw:
         pending = Path(raw.name)
-        with gzip.GzipFile(fileobj=raw, mode="wb", compresslevel=9, mtime=0) as zipped:
+        with gzip.GzipFile(filename="", fileobj=raw, mode="wb", compresslevel=9, mtime=0) as zipped:
             ET.ElementTree(root).write(zipped, encoding="utf-8", xml_declaration=True)
     try:
         # Parse the complete pending output before replacing the working guide.
         with gzip.open(pending, "rb") as stream:
             parsed = ET.parse(stream).getroot()
-        if len(parsed.findall("channel")) != len(channels):
+        if [node.get("id") for node in parsed.findall("channel")] != [c["id"] for c in channels]:
             raise ValueError("output channel validation failed")
-        if not parsed.findall("programme"):
-            raise ValueError("output contains no programmes")
+        rows = parsed.findall("programme")
+        expected = {key for key, items in programmes.items() if items}
+        actual = {row.get("channel") for row in rows if parse_time(row.get("stop")) > now}
+        if actual != expected or len(rows) != sum(map(len, programmes.values())):
+            raise ValueError("output programme validation failed")
+        print(f"Validated {len(actual)}/{len(channels)} schedules with unexpired listings", flush=True)
         pending.replace(args.output)
     finally:
         pending.unlink(missing_ok=True)

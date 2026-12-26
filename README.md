@@ -1,13 +1,19 @@
-# Daily custom EPG for TiviMate
+# Daily custom guide for TiviMate
 
-This repository hosts the filtered XMLTV guide used by the custom TiviMate playlist.
+[Use this XMLTV guide in TiviMate](https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/all-channels-epg.xml.gz).
 
-**TiviMate EPG URL:** https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/all-channels-epg.xml.gz
+The daily run is scheduled for **16:23 UTC (10:23 a.m. in Regina)**. GitHub may start it later. To refresh manually, open **Actions → Update custom TiviMate EPG → Run workflow** on `main`.
 
-The GitHub Actions workflow refreshes the guide daily at **16:23 UTC** (10:23 a.m. in Regina during CST) and can also be run manually from the **Actions** tab. It downloads the current U.S., Canadian, U.K., Mexican, Argentine, Uruguayan, and Bahamian guides from [IPTV-EPG.org](https://iptv-epg.org/guides), keeps only the channel IDs listed in `custom-channels.json`, validates the complete result, and updates `all-channels-epg.xml.gz` on `main`.
+## How the guide is built
 
-HBO 2 uses the U.S. regional listings under `HBOHits.us` when the regional guide omits `HBO2.us`. The published guide uses the playlist ID `HBO2.us` for either source. If both IDs are missing, the updater tries the dedicated HBO 2 schedule up to three times.
+The updater selects the IDs in `custom-channels.json` from the US, Canadian, UK, Mexican, Argentine, German and Brazilian [regional feeds](https://iptv-epg.org/guides). Keep the country list in sync when adding stations.
 
-The workflow stops without replacing the existing guide if a source download fails, the XML is invalid, or any selected guide ID has no programme listings. TiviMate can continue using the previous valid file in those cases.
+The UK feed uses `uk` with `gb` as a backup. A&E Argentina accepts `a&e.ar` and still publishes `AandE.ar`. HBO 2 accepts `HBOHits.us` and tries a dedicated feed if neither regional ID is available. Existing West Coast and Warner Mexico time adjustments apply only to fresh source data.
 
-GitHub may delay scheduled jobs during busy periods. Public-repository schedules can also be disabled after 60 days without repository activity; the workflow can be re-enabled and run manually from **Actions**.
+## What to check after a warning
+
+- Read the coverage line in the run log. It counts fresh, reused and missing schedules separately.
+- The updater retries transient failures and discards incomplete downloads. It can reuse unexpired listings from the last published guide for the same ID. Check the source ID or filename if a warning persists, as the saved schedules eventually run out.
+- An isolated gap leaves the channel in the guide with no listings. If fewer than 99% of IDs have unexpired listings, no fresh schedules are found, or final validation fails, the existing guide stays in place and the run fails visibly.
+
+To run the offline recovery tests from the repository root, use `python -m unittest -v test_update_custom_epg`.
