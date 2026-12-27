@@ -116,8 +116,20 @@ class GuideTests(unittest.TestCase):
         self.assertEqual(p.findtext("title"), "Friends")
         self.assertEqual(p.findtext("desc"), "S01 E02 — Test episode\nSynopsis.")
         self.assertIsNone(p.find("sub-title"))
-        self.assertIsNone(p.find("episode-num").get("system"))
+        self.assertEqual([n.get("system") for n in p.findall("episode-num")], ["dd_progid"])
         self.assertEqual(p.findtext("episode-num[@system='dd_progid']"), "EP123")
+
+    def test_remove_bare_number_without_repeating_or_losing_cached_details(self):
+        for synopsis, expected in [("S08 E11 — The One\nSynopsis.", "S08 E11 — The One\nSynopsis."),
+                                   ("Synopsis.", "S08 E11\nSynopsis.")]:
+            p = ET.fromstring('<programme><title>Friends</title><desc/>'
+                              '<episode-num>S08 E11</episode-num></programme>')
+            p.find("desc").text = synopsis
+            for _ in range(2):
+                guide.restore_episode_details(p)
+            self.assertIsNone(p.find("episode-num"))
+            self.assertEqual(p.findtext("title"), "Friends")
+            self.assertEqual(p.findtext("desc"), expected)
 
     def test_subtitle_without_number_and_number_without_description(self):
         p = ET.fromstring("<programme><title>Show</title><sub-title>Part 1</sub-title>"

@@ -299,7 +299,9 @@ def restore_episode_details(programme):
     numbers = []
     for node in programme.findall("episode-num"):
         if node.get("system") in ("onscreen", None):
-            node.attrib.pop("system", None)
+            # Some players append even a bare episode-num to the programme title.
+            # Keep its readable text only on the first line of each description.
+            programme.remove(node)
             if node.text and node.text.strip() not in numbers:
                 numbers.append(node.text.strip())
     subtitles = programme.findall("sub-title")
@@ -481,7 +483,9 @@ def main() -> None:
         if [node.get("id") for node in parsed.findall("channel")] != [c["id"] for c in channels]:
             raise ValueError("output channel validation failed")
         rows = parsed.findall("programme")
-        if parsed.find("programme/episode-num[@system='onscreen']") is not None:
+        if (parsed.find("programme/sub-title") is not None or
+                any(node.get("system") in ("onscreen", None)
+                    for node in parsed.iterfind("programme/episode-num"))):
             raise ValueError("episode information must be displayed in descriptions")
         expected = {key for key, items in programmes.items() if items}
         actual = {row.get("channel") for row in rows if parse_time(row.get("stop")) > now}
@@ -497,4 +501,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
