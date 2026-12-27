@@ -28,6 +28,8 @@ jobs:
     steps:
       - name: Check out the guide repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 4
 
       - name: Set up Python 3.13
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
@@ -37,10 +39,19 @@ jobs:
       - name: Test guide recovery before fetching listings
         run: python -m unittest -v test_update_custom_epg
 
+      - name: Find a second copy of past listings for catch-up
+        run: |
+          set -euo pipefail
+          previous="$(git log -2 --format=%H -- all-channels-epg.xml.gz | sed -n '2p')"
+          if [ -n "$previous" ]; then
+            git show "${previous}:all-channels-epg.xml.gz" > "$RUNNER_TEMP/previous.xml.gz"
+          fi
+
       - name: Download, filter, and validate the custom guide
         run: >-
           python update_custom_epg.py
           --output all-channels-epg.xml.gz
+          --history "${RUNNER_TEMP}/previous.xml.gz"
           --work-dir "${RUNNER_TEMP}/epg-work"
 
       - name: Commit the refreshed guide when listings changed

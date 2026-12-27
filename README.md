@@ -10,6 +10,12 @@ The updater selects the IDs in `custom-channels.json` from the US, Canadian, UK,
 
 The UK feed uses `uk` with `gb` as a backup. A&E Argentina accepts `a&e.ar` and still publishes `AandE.ar`. HBO 2 accepts `HBOHits.us` and tries a dedicated feed if neither regional ID is available. Existing West Coast and Warner Mexico time adjustments apply only to fresh source data.
 
+## Programme details and catch-up
+
+The guide keeps the show title on its own. An episode line such as **S08 E09 — Mrs. California** appears above the synopsis. The updater preserves the episode number without the `onscreen` attribute that some players append to the title.
+
+To cover up to three days of catch-up, the daily build can prepend earlier listings from the last two available guide versions. It only uses completed programmes that end before or at the start of the newer schedule. Past guide entries alone do not guarantee the provider has a recording.
+
 ## What to check after a warning
 
 - Read the coverage line in the run log. It counts fresh, reused and missing schedules separately.

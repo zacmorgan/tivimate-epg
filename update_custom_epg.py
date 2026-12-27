@@ -294,6 +294,71 @@ def shift_xmltv_timestamp(value: str, offset_minutes: int) -> str:
     return shifted.strftime("%Y%m%d%H%M%S") + value[14:]
 
 
+def restore_episode_details(programme):
+    """Keep the old guide's episode line above the synopsis, outside the title."""
+    numbers = []
+    for node in programme.findall("episode-num"):
+        if node.get("system") in ("onscreen", None):
+            node.attrib.pop("system", None)
+            if node.text and node.text.strip() not in numbers:
+                numbers.append(node.text.strip())
+    subtitles = programme.findall("sub-title")
+    if not numbers and not subtitles:
+        return
+    number = " / ".join(numbers)
+    descs = programme.findall("desc")
+    if not descs:
+        desc = ET.Element("desc")
+        first = programme.find("title")
+        if first is not None and first.get("lang"):
+            desc.set("lang", first.get("lang"))
+        index = max((i for i, el in enumerate(programme) if el.tag in ("title", "sub-title")), default=-1)
+        programme.insert(index + 1, desc)
+        descs = [desc]
+    for desc in descs:
+        preferred = [s for s in subtitles if xml_language(s) == xml_language(desc)]
+        titles = list(dict.fromkeys((s.text or "").strip() for s in preferred or subtitles))
+        heading = " — ".join(x for x in dict.fromkeys([number, *titles]) if x)
+        body = desc.text or ""
+        first_line = body.partition("\n")[0].strip()
+        if not heading or first_line == heading:
+            continue
+        if number and first_line.startswith(number + " — "):
+            continue  # Cached listing already has both the number and the episode title.
+        desc.text = heading + ("\n" + body if body else "")
+    for sub in subtitles:
+        programme.remove(sub)
+
+
+def prepend_history(programmes, source, now):
+    """Only prepend finished programmes missing before the earliest newer listing."""
+    if not source or not source.is_file():
+        return 0
+    cutoff = now - timedelta(days=3)
+    edges = {key: min(now, min(parse_time(p.get("start")) for p in rows))
+             for key, rows in programmes.items() if rows}
+    wanted = {key for key, edge in edges.items() if edge > cutoff}
+    if not wanted:
+        return 0
+    try:
+        prior = read_feed(source, wanted)
+    except FEED_ERRORS as error:
+        print(f"::warning::Could not extend the guide from {source.name} ({error})", flush=True)
+        return 0
+    added = 0
+    for key, rows in prior.items():
+        end = edges[key]
+        earlier = []
+        for row in sorted(rows, key=lambda p: parse_time(p.get("start")), reverse=True):
+            stop = parse_time(row.get("stop"))
+            if cutoff < stop <= end:
+                earlier.append(row)
+                end = parse_time(row.get("start"))
+        programmes[key][:0] = reversed(earlier)
+        added += len(earlier)
+    return added
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, default=Path("custom-channels.json"))
@@ -301,6 +366,7 @@ def main() -> None:
     parser.add_argument("--work-dir", type=Path, required=True)
     parser.add_argument("--source-dir", type=Path, help="Use existing epg-XX.xml.gz files for local testing")
     parser.add_argument("--translation-cache", type=Path, default=Path("translation-cache.json"))
+    parser.add_argument("--history", type=Path, help="Optional earlier XMLTV guide for a longer catch-up window")
     args = parser.parse_args()
 
     config = json.loads(args.config.read_text(encoding="utf-8"))
@@ -382,6 +448,11 @@ def main() -> None:
         flush=True,
     )
 
+    # Prior files already include the time corrections and translated descriptions.
+    added = prepend_history(programmes, args.output, now)
+    added += prepend_history(programmes, args.history, now)
+    print(f"Recovered {added} earlier programmes for catch-up", flush=True)
+
     root = ET.Element("tv", {
         "generator-info-name": "TiviMate custom playlist guide",
         "source-info-name": "IPTV-EPG.org",
@@ -394,6 +465,7 @@ def main() -> None:
             ET.SubElement(node, "icon", {"src": channel["logo"]})
     for channel in channels:
         for programme in programmes[channel["id"]]:
+            restore_episode_details(programme)
             root.append(programme)
     ET.indent(root, space="  ")
 
@@ -409,6 +481,8 @@ def main() -> None:
         if [node.get("id") for node in parsed.findall("channel")] != [c["id"] for c in channels]:
             raise ValueError("output channel validation failed")
         rows = parsed.findall("programme")
+        if parsed.find("programme/episode-num[@system='onscreen']") is not None:
+            raise ValueError("episode information must be displayed in descriptions")
         expected = {key for key, items in programmes.items() if items}
         actual = {row.get("channel") for row in rows if parse_time(row.get("stop")) > now}
         if actual != expected or len(rows) != sum(map(len, programmes.values())):

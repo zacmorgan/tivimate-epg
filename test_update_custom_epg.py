@@ -1,5 +1,6 @@
 """Offline regression checks for the daily guide builder."""
 from contextlib import redirect_stdout
+from datetime import datetime, timezone
 import gzip
 import io
 import json
@@ -105,3 +106,43 @@ class GuideTests(unittest.TestCase):
         self.assertEqual(set(rows), set(ids))
         root = ET.fromstring(gzip.decompress(self.output.read_bytes()))
         self.assertEqual(len(root.findall("channel")), len(ids) + 1)
+
+    def test_detail_line_replaces_onscreen_label_and_survives_refresh(self):
+        p = ET.fromstring('<programme><title>Friends</title><sub-title>Test episode</sub-title>'
+                          '<desc>Synopsis.</desc><episode-num system="onscreen">S01 E02</episode-num>'
+                          '<episode-num system="dd_progid">EP123</episode-num></programme>')
+        guide.restore_episode_details(p)
+        guide.restore_episode_details(p)
+        self.assertEqual(p.findtext("title"), "Friends")
+        self.assertEqual(p.findtext("desc"), "S01 E02 — Test episode\nSynopsis.")
+        self.assertIsNone(p.find("sub-title"))
+        self.assertIsNone(p.find("episode-num").get("system"))
+        self.assertEqual(p.findtext("episode-num[@system='dd_progid']"), "EP123")
+
+    def test_subtitle_without_number_and_number_without_description(self):
+        p = ET.fromstring("<programme><title>Show</title><sub-title>Part 1</sub-title>"
+                          "<desc>Story.</desc></programme>")
+        guide.restore_episode_details(p)
+        self.assertEqual(p.findtext("desc"), "Part 1\nStory.")
+        q = ET.fromstring('<programme><title>Show</title><episode-num system="onscreen">E3</episode-num></programme>')
+        guide.restore_episode_details(q)
+        self.assertEqual(q.findtext("desc"), "E3")
+
+    def test_history_never_overlaps_or_shifts_current_guide(self):
+        def listing(day, start, end):
+            row = ET.Element("programme", channel="CNN.us",
+                             start=f"202604{day:02d}{start:02d}0000 +0000",
+                             stop=f"202604{day:02d}{end:02d}0000 +0000")
+            ET.SubElement(row, "title").text = "Show"
+            return row
+        old = ET.Element("tv")
+        old.extend([listing(2, 3, 4), listing(3, 2, 3), listing(5, 8, 9),
+                    listing(5, 8, 10), listing(5, 9, 11), listing(5, 11, 12)])
+        self.output.write_bytes(gzip.compress(ET.tostring(old)))
+        fresh = listing(5, 10, 11)
+        programmes = {"CNN.us": [fresh]}
+        now = datetime(2026, 4, 5, 12, tzinfo=timezone.utc)
+        self.assertEqual(guide.prepend_history(programmes, self.output, now), 2)
+        self.assertEqual(guide.prepend_history(programmes, self.output, now), 0)
+        self.assertIs(programmes["CNN.us"][-1], fresh)
+        self.assertEqual(programmes["CNN.us"][0].get("start"), "20260403020000 +0000")
