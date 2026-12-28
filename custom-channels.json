@@ -6,7 +6,8 @@
     "mx",
     "ar",
     "de",
-    "br"
+    "br",
+    "my"
   ],
   "channels": [
     {
@@ -1430,6 +1431,51 @@
       "id": "SportsnetWorld.ca",
       "name": "Sportsnet World",
       "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/Sportsnet.png"
+    },
+    {
+      "id": "CinemaxHits.us",
+      "name": "Cinemax Hits",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/cinemax.png"
+    },
+    {
+      "id": "CinemaxAction.us",
+      "name": "Cinemax Action",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/cinemax.png"
+    },
+    {
+      "id": "CinemaxClassics.us",
+      "name": "Cinemax Classics",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/cinemax.png"
+    },
+    {
+      "id": "ShowtimeNext.us",
+      "name": "Showtime Next",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/showtime.png"
+    },
+    {
+      "id": "MGM+Marquee.us",
+      "name": "MGM+ Marquee",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/mgm.png"
+    },
+    {
+      "id": "MGM+DriveIn.us",
+      "name": "MGM+ Drive-In",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/mgm.png"
+    },
+    {
+      "id": "CHCH.ca",
+      "name": "CHCH",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/chch.png"
+    },
+    {
+      "id": "AstroPremierLeague.my",
+      "name": "Astro Premier League",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/astro-premier-league.png"
+    },
+    {
+      "id": "TNTSportsUltimate.uk",
+      "name": "TNT Sports Ultimate",
+      "logo": "https://raw.githubusercontent.com/zacmorgan/tivimate-epg/main/logos/tnt.png"
     }
   ],
   "_manual_refresh_requested_at_utc": "2026-10-31T22:51:56Z"
